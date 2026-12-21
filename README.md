@@ -45,3 +45,7 @@ UTC: `0 1 * * *` is 01:00 UTC = 8:00 AM in Vietnam.
 - `state/sent_ids.json`: recently sent posts (committed by the workflow)
 - `docs/`: status dashboard; `docs/latest.json` is updated after each run
 - `RECOVERY_STATUS.md`: notes from the account recovery
+
+## Saved source pages
+
+`tests/fixtures/sources/` holds saved copies of the real pages the bot reads, and `tests/test_source_samples.py` checks the bot still reads them, offline, on every push. The **Check sources** workflow fetches fresh copies every day (no email, no secrets) and turns red when a site changes its layout, before the bot sends a wrong or empty email. Run it by hand with **save** ticked to replace the saved copies; `python tools/capture_sources.py` does the same locally.
