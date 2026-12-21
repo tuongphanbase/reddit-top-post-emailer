@@ -44,18 +44,16 @@ SETUP
 import json
 import os
 import re
-import smtplib
-import ssl
 import sys
 import time
 from datetime import datetime, timezone
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from html import escape, unescape
 from urllib.parse import urlparse
 from xml.etree import ElementTree
 
 import requests
+
+import botkit
 
 USER_AGENT = "python:reddit-top-post-emailer:v1.0 (personal daily digest)"
 OAUTH_TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
@@ -95,25 +93,20 @@ def get_oauth_token(client_id, client_secret):
     return token
 
 
+def _reddit_wait(attempt, resp):
+    """Wait longer after a 429 (rate limit) than after other hiccups."""
+    if resp is not None and resp.status_code == 429:
+        return 5 * attempt
+    return 2 * attempt
+
+
 def _get_with_retry(url, params, headers):
-    """GET with up to 3 tries; waits longer after a 429. Raises the last error."""
-    last_error = None
-    for attempt in range(1, 4):
-        try:
-            resp = requests.get(url, params=params, headers=headers, timeout=20)
-            if resp.status_code == 429 and attempt < 3:
-                time.sleep(5 * attempt)
-                continue
-            resp.raise_for_status()
-            return resp
-        except requests.RequestException as e:
-            last_error = e
-            status = getattr(getattr(e, "response", None), "status_code", None)
-            if status == 403:
-                break  # a block, not a hiccup: retrying won't help
-            if attempt < 3:
-                time.sleep(2 * attempt)
-    raise last_error
+    """GET with up to 3 tries; waits longer after a 429. A 403 is a block,
+    not a hiccup, so it is not retried. Raises the last error."""
+    return botkit.http_get(
+        url, params=params, headers=headers, timeout=20, attempts=3,
+        wait=_reddit_wait, retry_status=lambda status: status != 403,
+    )
 
 
 def parse_rss(xml_text):
@@ -415,18 +408,8 @@ def cmd_generate():
 
 
 def cmd_send():
-    sender = os.environ.get("GMAIL_ADDRESS")
-    app_password = os.environ.get("GMAIL_APP_PASSWORD")
-    recipient = os.environ.get("REDDIT_RECIPIENT")
-
-    missing = [name for name, val in [
-        ("GMAIL_ADDRESS", sender),
-        ("GMAIL_APP_PASSWORD", app_password),
-        ("REDDIT_RECIPIENT", recipient),
-    ] if not val]
-    if missing:
-        print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
-        sys.exit(1)
+    sender, app_password, recipient = botkit.require_env(
+        "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "REDDIT_RECIPIENT")
 
     with open(os.path.join(EMAIL_DIR, "meta.json")) as f:
         meta = json.load(f)
@@ -434,24 +417,9 @@ def cmd_send():
         print("No posts were found in the generate step - not sending an email.")
         return
 
-    with open(os.path.join(EMAIL_DIR, "subject.txt")) as f:
-        subject = f.read()
-    with open(os.path.join(EMAIL_DIR, "body.html")) as f:
-        html = f.read()
-    with open(os.path.join(EMAIL_DIR, "body.txt")) as f:
-        text = f.read()
-
-    msg = MIMEMultipart("alternative")
-    msg["Subject"] = subject
-    msg["From"] = sender
-    msg["To"] = recipient
-    msg.attach(MIMEText(text, "plain"))
-    msg.attach(MIMEText(html, "html"))
-
-    context = ssl.create_default_context()
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=context) as server:
-        server.login(sender, app_password)
-        server.send_message(msg)
+    draft = botkit.read_draft(EMAIL_DIR)
+    msg = botkit.build_email(draft["subject"], sender, recipient, draft["text"], draft["html"])
+    botkit.send_email(msg, sender, app_password)
     print(f"Sent to {recipient}!")
 
     # Only record posts as sent once the email actually went out.
