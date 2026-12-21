@@ -330,6 +330,16 @@ def build_plain_text(posts, subreddits):
     return "\n".join(lines)
 
 
+def report_status(level, message):
+    """
+    Leave a note for the emailer dashboard: a GitHub Actions annotation
+    titled "bot-status". Use "error" when no post came back and no email
+    was sent.
+    """
+    text = " ".join(str(message).split()).replace("%", "%25")
+    print(f"::{level} title=bot-status::{text}", flush=True)
+
+
 def write_latest(item_count, status):
     os.makedirs(os.path.dirname(LATEST_FILE), exist_ok=True)
     with open(LATEST_FILE, "w") as f:
@@ -359,10 +369,18 @@ def cmd_generate():
         # real and still raises.
         if os.environ.get("REDDIT_CLIENT_ID") and os.environ.get("REDDIT_CLIENT_SECRET"):
             raise
-        print(f"::warning::Reddit refused the RSS feed, so no email was sent this run. ({e})")
+        print(f"Reddit refused the RSS feed, so no email was sent this run. ({e})")
+        report_status("error", f"Reddit từ chối RSS, không gửi email. ({e})")
         with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
             json.dump({"total": 0, "ids": []}, f)
         write_latest(0, "Reddit RSS feed refused")
+        return
+    if not raw_posts:
+        print("Reddit returned 0 posts - not sending an empty email.")
+        report_status("error", f"Reddit trả về 0 bài cho r/{subreddits}, không gửi email.")
+        with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
+            json.dump({"total": 0, "ids": []}, f)
+        write_latest(0, "Reddit returned 0 posts")
         return
     posts = select_posts(raw_posts, sent_ids, top_n)
 
