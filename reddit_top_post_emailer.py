@@ -22,17 +22,17 @@ SETUP
 2. Create a Gmail "App Password" (https://myaccount.google.com/apppasswords;
    2-Step Verification must be on).
 
-3. Strongly recommended: create a Reddit "script" app at
-   https://www.reddit.com/prefs/apps and use its client ID and secret.
-   Reddit often blocks anonymous requests from cloud servers such as GitHub
-   Actions; with app credentials the script uses Reddit's official API.
+3. Optional: Reddit app keys. Without them the script reads Reddit's public
+   RSS feed, which needs no account but has no scores or NSFW flag. With a
+   "script" app's client ID and secret (https://www.reddit.com/prefs/apps)
+   it uses Reddit's official API instead.
 
 4. Environment variables:
        GMAIL_ADDRESS          sender Gmail address (required for send)
        GMAIL_APP_PASSWORD     Gmail App Password (required for send)
        REDDIT_RECIPIENT       where to send the digest (required for send)
-       REDDIT_CLIENT_ID       Reddit app client ID (recommended)
-       REDDIT_CLIENT_SECRET   Reddit app secret (recommended)
+       REDDIT_CLIENT_ID       Reddit app client ID (optional)
+       REDDIT_CLIENT_SECRET   Reddit app secret (optional)
        SUBREDDITS             optional, "+"-separated, default "all"
                               e.g. "worldnews+technology+vietnam"
        TOP_N                  optional, posts per email, default 25
@@ -43,6 +43,7 @@ SETUP
 
 import json
 import os
+import re
 import smtplib
 import ssl
 import sys
@@ -51,13 +52,21 @@ from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from html import escape, unescape
+from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 import requests
 
 USER_AGENT = "python:reddit-top-post-emailer:v1.0 (personal daily digest)"
 OAUTH_TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
 OAUTH_API_BASE = "https://oauth.reddit.com"
-PUBLIC_API_BASE = "https://www.reddit.com"
+# Without app keys the bot reads Reddit's public RSS (Atom) feeds, which need
+# no account. old.reddit.com serves the same feed and is tried if www is refused.
+RSS_BASES = ("https://www.reddit.com", "https://old.reddit.com")
+ATOM_NS = {"atom": "http://www.w3.org/2005/Atom", "media": "http://search.yahoo.com/mrss/"}
+NSFW_RE = re.compile(r"\bnsfw\b", re.IGNORECASE)
+IMG_SRC_RE = re.compile(r'<img[^>]+src="([^"]+)"', re.IGNORECASE)
+COMMENTS_RE = re.compile(r"\[(\d[\d,]*) comments?\]", re.IGNORECASE)
 
 # Fetch more than TOP_N so there's room to drop NSFW / already-sent posts.
 FETCH_LIMIT = 100
@@ -86,22 +95,8 @@ def get_oauth_token(client_id, client_secret):
     return token
 
 
-def fetch_top_posts(subreddits, time_filter, limit=FETCH_LIMIT):
-    """Return the raw post dicts from /r/<subreddits>/top."""
-    client_id = os.environ.get("REDDIT_CLIENT_ID")
-    client_secret = os.environ.get("REDDIT_CLIENT_SECRET")
-    params = {"t": time_filter, "limit": limit, "raw_json": 1}
-
-    if client_id and client_secret:
-        token = get_oauth_token(client_id, client_secret)
-        url = f"{OAUTH_API_BASE}/r/{subreddits}/top"
-        headers = {"User-Agent": USER_AGENT, "Authorization": f"bearer {token}"}
-    else:
-        print("REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET not set - using the anonymous "
-              "API, which Reddit often blocks from cloud servers.", file=sys.stderr)
-        url = f"{PUBLIC_API_BASE}/r/{subreddits}/top.json"
-        headers = {"User-Agent": USER_AGENT}
-
+def _get_with_retry(url, params, headers):
+    """GET with up to 3 tries; waits longer after a 429. Raises the last error."""
     last_error = None
     for attempt in range(1, 4):
         try:
@@ -110,13 +105,97 @@ def fetch_top_posts(subreddits, time_filter, limit=FETCH_LIMIT):
                 time.sleep(5 * attempt)
                 continue
             resp.raise_for_status()
-            children = resp.json().get("data", {}).get("children", [])
-            return [c.get("data", {}) for c in children]
-        except (requests.RequestException, ValueError) as e:
+            return resp
+        except requests.RequestException as e:
             last_error = e
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status == 403:
+                break  # a block, not a hiccup: retrying won't help
             if attempt < 3:
                 time.sleep(2 * attempt)
-    raise RuntimeError(f"Failed to fetch top posts from {url}: {last_error}")
+    raise last_error
+
+
+def parse_rss(xml_text):
+    """Turn a Reddit Atom feed into post dicts shaped like the JSON API's.
+    The feed has no score and no NSFW flag; score is None, and a post whose
+    title or body says NSFW is marked over_18 so select_posts() drops it.
+    Entries keep the feed's order, which is Reddit's own top ranking."""
+    root = ElementTree.fromstring(xml_text)
+    posts = []
+    for entry in root.findall("atom:entry", ATOM_NS):
+        post_id = (entry.findtext("atom:id", "", ATOM_NS) or "").strip()
+        link = entry.find("atom:link", ATOM_NS)
+        href = link.get("href", "") if link is not None else ""
+        if not post_id or not href:
+            continue
+        category = entry.find("atom:category", ATOM_NS)
+        sub_label = category.get("label") if category is not None else None
+        sub_name = category.get("term") if category is not None else None
+        title = unescape(entry.findtext("atom:title", "", ATOM_NS) or "").strip()
+        content = entry.findtext("atom:content", "", ATOM_NS) or ""
+
+        thumb = None
+        media = entry.find("media:thumbnail", ATOM_NS)
+        if media is not None and media.get("url", "").startswith("http"):
+            thumb = unescape(media.get("url"))
+        else:
+            img = IMG_SRC_RE.search(content)
+            if img and img.group(1).startswith("http"):
+                thumb = unescape(img.group(1))
+
+        comments = COMMENTS_RE.search(content)
+        posts.append({
+            "name": post_id,
+            "title": title or "(untitled)",
+            "subreddit": sub_name or "?",
+            "subreddit_name_prefixed": sub_label or (f"r/{sub_name}" if sub_name else None),
+            "permalink": urlparse(href).path,
+            "score": None,
+            "num_comments": int(comments.group(1).replace(",", "")) if comments else None,
+            "thumbnail": thumb or "",
+            "over_18": bool(NSFW_RE.search(title) or NSFW_RE.search(content)),
+            "stickied": False,
+        })
+    return posts
+
+
+def fetch_rss_posts(subreddits, time_filter, limit=FETCH_LIMIT):
+    """Top posts from the public RSS feed, trying www then old.reddit.com."""
+    params = {"t": time_filter, "limit": limit}
+    headers = {"User-Agent": USER_AGENT}
+    errors = []
+    for base in RSS_BASES:
+        url = f"{base}/r/{subreddits}/top/.rss"
+        try:
+            resp = _get_with_retry(url, params, headers)
+            posts = parse_rss(resp.text)
+            print(f"Read {len(posts)} post(s) from the RSS feed at {base}.")
+            return posts
+        except (requests.RequestException, ElementTree.ParseError) as e:
+            print(f"RSS feed {url} failed: {e}", file=sys.stderr)
+            errors.append(f"{base}: {e}")
+    raise RuntimeError("Failed to read the Reddit RSS feed - " + "; ".join(errors))
+
+
+def fetch_top_posts(subreddits, time_filter, limit=FETCH_LIMIT):
+    """Return post dicts from /r/<subreddits>/top: through the official API
+    when REDDIT_CLIENT_ID/SECRET are set, otherwise from the public RSS feed."""
+    client_id = os.environ.get("REDDIT_CLIENT_ID")
+    client_secret = os.environ.get("REDDIT_CLIENT_SECRET")
+    if not (client_id and client_secret):
+        return fetch_rss_posts(subreddits, time_filter, limit)
+
+    token = get_oauth_token(client_id, client_secret)
+    url = f"{OAUTH_API_BASE}/r/{subreddits}/top"
+    headers = {"User-Agent": USER_AGENT, "Authorization": f"bearer {token}"}
+    params = {"t": time_filter, "limit": limit, "raw_json": 1}
+    try:
+        resp = _get_with_retry(url, params, headers)
+        children = resp.json().get("data", {}).get("children", [])
+    except (requests.RequestException, ValueError) as e:
+        raise RuntimeError(f"Failed to fetch top posts from {url}: {e}")
+    return [c.get("data", {}) for c in children]
 
 
 def pick_thumbnail(post):
@@ -137,7 +216,8 @@ def pick_thumbnail(post):
 def select_posts(posts, excluded_ids, top_n):
     """SFW, non-stickied, not-recently-sent posts, highest score first."""
     picked = []
-    for p in sorted(posts, key=lambda p: p.get("score", 0), reverse=True):
+    # Stable sort: RSS posts have no score and keep Reddit's own top order.
+    for p in sorted(posts, key=lambda p: p.get("score") or 0, reverse=True):
         if p.get("over_18") or p.get("stickied"):
             continue
         post_id = p.get("name") or p.get("id")
@@ -147,8 +227,8 @@ def select_posts(posts, excluded_ids, top_n):
             "id": post_id,
             "title": p.get("title", "(untitled)"),
             "subreddit": p.get("subreddit_name_prefixed") or f"r/{p.get('subreddit', '?')}",
-            "score": int(p.get("score", 0)),
-            "comments": int(p.get("num_comments", 0)),
+            "score": int(p["score"]) if p.get("score") is not None else None,
+            "comments": int(p["num_comments"]) if p.get("num_comments") is not None else None,
             "permalink": "https://www.reddit.com" + p.get("permalink", ""),
             "thumbnail": pick_thumbnail(p),
         })
@@ -193,6 +273,16 @@ def save_sent_ids(sent_ids, newly_sent_ids):
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
 
 
+def stats_text(p):
+    """'1,234 points · 56 comments', leaving out what the source didn't give."""
+    parts = []
+    if p.get("score") is not None:
+        parts.append(f"{p['score']:,} points")
+    if p.get("comments") is not None:
+        parts.append(f"{p['comments']:,} comments")
+    return " \u00b7 ".join(parts)
+
+
 def build_card_html(p):
     title_esc = escape(p["title"])
     thumb = (
@@ -209,7 +299,7 @@ def build_card_html(p):
 <td style="vertical-align:top; font-family:{FONT};">
 <div style="font-size:12px; color:#6E7581;">#{p['rank']} &middot; {escape(p['subreddit'])}</div>
 <a href="{escape(p['permalink'])}" style="display:block; margin-top:2px; font-size:15px; line-height:1.4; color:#1D2129; text-decoration:none; font-weight:600;">{title_esc}</a>
-<div style="font-size:12px; color:#596170; margin-top:4px;">{p['score']:,} points &middot; {p['comments']:,} comments</div>
+{f'<div style="font-size:12px; color:#596170; margin-top:4px;">{escape(stats_text(p))}</div>' if stats_text(p) else ""}
 </td>
 </tr></table>
 </td></tr>"""
@@ -223,7 +313,7 @@ def build_html(posts, subreddits):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px; margin:0 auto; background:#FFFFFF; border:1px solid #E2E4E8; border-radius:8px;">
 <tr><td style="padding:16px; font-family:{FONT};">
 <div style="font-size:20px; font-weight:600; line-height:1.3; color:#1D2129;">Top {len(posts)} Reddit posts</div>
-<div style="font-size:13px; color:#596170; margin-top:2px;">r/{escape(subreddits)} &middot; safe-for-work only, ranked by score</div>
+<div style="font-size:13px; color:#596170; margin-top:2px;">r/{escape(subreddits)} &middot; safe-for-work only, in Reddit's top order</div>
 </td></tr>
 {cards}
 </table>
@@ -235,8 +325,8 @@ def build_html(posts, subreddits):
 def build_plain_text(posts, subreddits):
     lines = [f"Top {len(posts)} Reddit posts from r/{subreddits}", ""]
     for p in posts:
-        lines.append(f"#{p['rank']} [{p['subreddit']}] {p['title']} "
-                     f"({p['score']} points, {p['comments']} comments) - {p['permalink']}")
+        stats = f" ({stats_text(p)})" if stats_text(p) else ""
+        lines.append(f"#{p['rank']} [{p['subreddit']}] {p['title']}{stats} - {p['permalink']}")
     return "\n".join(lines)
 
 
@@ -264,16 +354,15 @@ def cmd_generate():
     try:
         raw_posts = fetch_top_posts(subreddits, time_filter)
     except RuntimeError as e:
-        # Without API credentials Reddit blocks GitHub's servers almost every
-        # day. Skip instead of failing the run (and emailing a failure
-        # notice); with credentials set, a failure is real and still raises.
+        # Without API keys a refused RSS feed skips the day instead of failing
+        # the run (and emailing a failure notice); with keys set, a failure is
+        # real and still raises.
         if os.environ.get("REDDIT_CLIENT_ID") and os.environ.get("REDDIT_CLIENT_SECRET"):
             raise
-        print(f"::warning::Reddit blocked the anonymous API, so no email was sent. "
-              f"Add the REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET secrets to fix this. ({e})")
+        print(f"::warning::Reddit refused the RSS feed, so no email was sent this run. ({e})")
         with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
             json.dump({"total": 0, "ids": []}, f)
-        write_latest(0, "blocked by Reddit - API credentials needed")
+        write_latest(0, "Reddit RSS feed refused")
         return
     posts = select_posts(raw_posts, sent_ids, top_n)
 
@@ -303,7 +392,7 @@ def cmd_generate():
     write_latest(len(posts), "ok")
 
     for p in posts:
-        print(f"  #{p['rank']} [{p['subreddit']}] {p['title']} ({p['score']} points)")
+        print(f"  #{p['rank']} [{p['subreddit']}] {p['title']} ({stats_text(p) or 'no score in RSS'})")
     print(f"Generated {len(posts)} post(s). Email saved to ./{EMAIL_DIR}/")
 
 

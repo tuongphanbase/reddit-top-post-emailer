@@ -1,7 +1,8 @@
 # Reddit Top Post Emailer
 
 Emails a daily digest of the top Reddit posts (safe-for-work only), as cards
-with a thumbnail, title, subreddit, score and comment count. Posts already
+with a thumbnail, title and subreddit (plus score and comment count when
+Reddit app keys are set). Posts already
 sent in the last 48 hours are skipped, so each email only has new posts.
 
 Runs on GitHub Actions every day at 8:00 AM Vietnam time
@@ -16,15 +17,17 @@ Runs on GitHub Actions every day at 8:00 AM Vietnam time
 
 1. **Gmail App Password**: turn on 2-Step Verification, then create one at
    https://myaccount.google.com/apppasswords.
-2. **Reddit app (strongly recommended)**: Reddit often blocks anonymous
-   requests from GitHub's servers. Go to https://www.reddit.com/prefs/apps,
-   click "create another app", choose **script**, put any URL (e.g.
-   `http://localhost`) as the redirect URI, and create it. The client ID is
-   the short code under the app name; the secret is labeled "secret".
+2. **Reddit app keys (optional)**: without them the bot reads Reddit's public
+   RSS feed, which needs no account. The feed has no score or NSFW flag, so
+   the email shows posts in Reddit's own top order without points, and a post
+   is skipped as NSFW only when its title or text says so. If you can create a
+   **script** app at https://www.reddit.com/prefs/apps, its client ID and
+   secret switch the bot to Reddit's official API, which has scores, comment
+   counts and a real NSFW flag.
 3. **Add secrets** under Settings -> Secrets and variables -> Actions:
    - `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`
    - `REDDIT_RECIPIENT`: where to send the digest
-   - `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`: from step 2
+   - `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`: optional, from step 2
 4. **Optional settings**: add them as **Variables** (same page, Variables tab):
    - `SUBREDDITS`: `+`-separated, default `all` (e.g. `worldnews+technology+vietnam`)
    - `TOP_N`: posts per email, default 25
