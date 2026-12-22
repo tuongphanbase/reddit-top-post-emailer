@@ -33,6 +33,8 @@ SETUP
        REDDIT_RECIPIENT       where to send the digest (required for send)
        REDDIT_CLIENT_ID       Reddit app client ID (optional)
        REDDIT_CLIENT_SECRET   Reddit app secret (optional)
+       REDDIT_USERNAME        optional, the Reddit account that owns the app;
+                              goes in the User-Agent as Reddit's rules ask
        SUBREDDITS             optional, "+"-separated, default "all"
                               e.g. "worldnews+technology+vietnam"
        TOP_N                  optional, posts per email, default 25
@@ -55,12 +57,17 @@ import requests
 
 import botkit
 
-USER_AGENT = "python:reddit-top-post-emailer:v1.0 (personal daily digest)"
+APP_ID = "github.com/tuongphanbase/reddit-top-post-emailer"
+APP_VERSION = "v1.2"
 OAUTH_TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
 OAUTH_API_BASE = "https://oauth.reddit.com"
-# Without app keys the bot reads Reddit's public RSS (Atom) feeds, which need
-# no account. old.reddit.com serves the same feed and is tried if www is refused.
-RSS_BASES = ("https://www.reddit.com", "https://old.reddit.com")
+# Without app keys the bot reads Reddit's public RSS (Atom) feed, which needs
+# no account. Reddit refuses it from GitHub's servers; a refusal is accepted
+# as it is (no other host, proxy or browser disguise), and the fix is the
+# official API with app keys.
+RSS_BASE = "https://www.reddit.com"
+# Longest the bot waits when Reddit's API asks it to slow down (HTTP 429).
+RATE_LIMIT_WAIT_MAX = 60
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom", "media": "http://search.yahoo.com/mrss/"}
 NSFW_RE = re.compile(r"\bnsfw\b", re.IGNORECASE)
 IMG_SRC_RE = re.compile(r'<img[^>]+src="([^"]+)"', re.IGNORECASE)
@@ -77,35 +84,95 @@ LATEST_FILE = os.path.join("docs", "latest.json")  # read by the docs/ dashboard
 SENT_RETENTION_HOURS = float(os.environ.get("SENT_RETENTION_HOURS") or "48")
 
 
+class RedditAccessError(RuntimeError):
+    """Reddit answered but did not let the app in. `reason` is a short
+    Vietnamese note for the dashboard on what to do about it."""
+
+    def __init__(self, message, reason):
+        super().__init__(message)
+        self.reason = reason
+
+
+def user_agent():
+    """User-Agent in the form Reddit's API rules ask for:
+    <platform>:<app ID>:<version> (by /u/<username>)."""
+    username = (os.environ.get("REDDIT_USERNAME") or "").strip().lstrip("/")
+    if username.lower().startswith("u/"):
+        username = username[2:]
+    contact = f"by /u/{username}" if username else "personal daily digest"
+    return f"python:{APP_ID}:{APP_VERSION} ({contact})"
+
+
+def _access_reason(status):
+    """What a refusal from Reddit's API means, for the dashboard note."""
+    if status == 401:
+        return ("Reddit không nhận khóa ứng dụng (HTTP 401): kiểm tra REDDIT_CLIENT_ID "
+                "và REDDIT_CLIENT_SECRET, ứng dụng phải là loại script.")
+    if status == 403:
+        return ("Reddit chưa cho ứng dụng này dùng API (HTTP 403): ứng dụng cần được "
+                "Reddit duyệt quyền truy cập dữ liệu.")
+    if status == 429:
+        return "Reddit báo đọc quá nhiều (HTTP 429), lần chạy sau sẽ thử lại."
+    return f"Reddit API trả lỗi HTTP {status}."
+
+
 def get_oauth_token(client_id, client_secret):
     """App-only OAuth token (no Reddit user login needed)."""
     resp = requests.post(
         OAUTH_TOKEN_URL,
         auth=(client_id, client_secret),
         data={"grant_type": "client_credentials"},
-        headers={"User-Agent": USER_AGENT},
+        headers={"User-Agent": user_agent()},
         timeout=20,
     )
-    resp.raise_for_status()
-    token = resp.json().get("access_token")
+    if resp.status_code >= 400:
+        raise RedditAccessError(
+            f"Reddit refused the app token (HTTP {resp.status_code})",
+            _access_reason(resp.status_code))
+    try:
+        token = resp.json().get("access_token")
+    except ValueError:
+        token = None
     if not token:
-        raise RuntimeError(f"Reddit returned no access token: {resp.text[:300]}")
+        # Reddit answers 200 with {"error": "invalid_grant"} for some key mix-ups.
+        raise RedditAccessError(
+            "Reddit returned no access token",
+            "Reddit không cấp token cho khóa ứng dụng này: kiểm tra REDDIT_CLIENT_ID "
+            "và REDDIT_CLIENT_SECRET, ứng dụng phải là loại script.")
     return token
 
 
-def _reddit_wait(attempt, resp):
-    """Wait longer after a 429 (rate limit) than after other hiccups."""
+def _rate_limit_wait(attempt, resp):
+    """How long to wait before trying the API again. After a 429, Reddit's
+    own X-Ratelimit-Reset header (seconds) is followed, up to a minute."""
     if resp is not None and resp.status_code == 429:
-        return 5 * attempt
+        for header in ("Retry-After", "X-Ratelimit-Reset"):
+            try:
+                return min(max(float(resp.headers.get(header)), 1), RATE_LIMIT_WAIT_MAX)
+            except (TypeError, ValueError):
+                continue
+        return min(10 * attempt, RATE_LIMIT_WAIT_MAX)
     return 2 * attempt
 
 
-def _get_with_retry(url, params, headers):
-    """GET with up to 3 tries; waits longer after a 429. A 403 is a block,
-    not a hiccup, so it is not retried. Raises the last error."""
+def _api_get(url, params, headers):
+    """GET from the official API: 2 tries, retrying only a 429 (after the
+    wait Reddit asks for) or a server error. A 401/403 is an answer, not a
+    hiccup, so it is not retried."""
     return botkit.http_get(
-        url, params=params, headers=headers, timeout=20, attempts=3,
-        wait=_reddit_wait, retry_status=lambda status: status != 403,
+        url, params=params, headers=headers, timeout=20, attempts=2,
+        wait=_rate_limit_wait,
+        retry_status=lambda status: status == 429 or status >= 500,
+    )
+
+
+def _rss_get(url, params, headers):
+    """GET the public feed: a refusal (403/429) is accepted at once, only a
+    server error or dropped connection is tried again."""
+    return botkit.http_get(
+        url, params=params, headers=headers, timeout=20, attempts=2,
+        wait=lambda attempt, resp: 2 * attempt,
+        retry_status=lambda status: status >= 500,
     )
 
 
@@ -154,21 +221,17 @@ def parse_rss(xml_text):
 
 
 def fetch_rss_posts(subreddits, time_filter, limit=FETCH_LIMIT):
-    """Top posts from the public RSS feed, trying www then old.reddit.com."""
+    """Top posts from the public RSS feed (no app keys needed)."""
     params = {"t": time_filter, "limit": limit}
-    headers = {"User-Agent": USER_AGENT}
-    errors = []
-    for base in RSS_BASES:
-        url = f"{base}/r/{subreddits}/top/.rss"
-        try:
-            resp = _get_with_retry(url, params, headers)
-            posts = parse_rss(resp.text)
-            print(f"Read {len(posts)} post(s) from the RSS feed at {base}.")
-            return posts
-        except (requests.RequestException, ElementTree.ParseError) as e:
-            print(f"RSS feed {url} failed: {e}", file=sys.stderr)
-            errors.append(f"{base}: {e}")
-    raise RuntimeError("Failed to read the Reddit RSS feed - " + "; ".join(errors))
+    url = f"{RSS_BASE}/r/{subreddits}/top/.rss"
+    try:
+        resp = _rss_get(url, params, {"User-Agent": user_agent()})
+        posts = parse_rss(resp.text)
+    except (requests.RequestException, ElementTree.ParseError) as e:
+        print(f"RSS feed {url} failed: {e}", file=sys.stderr)
+        raise RuntimeError(f"Failed to read the Reddit RSS feed - {e}")
+    print(f"Read {len(posts)} post(s) from the RSS feed.")
+    return posts
 
 
 def fetch_top_posts(subreddits, time_filter, limit=FETCH_LIMIT):
@@ -181,13 +244,18 @@ def fetch_top_posts(subreddits, time_filter, limit=FETCH_LIMIT):
 
     token = get_oauth_token(client_id, client_secret)
     url = f"{OAUTH_API_BASE}/r/{subreddits}/top"
-    headers = {"User-Agent": USER_AGENT, "Authorization": f"bearer {token}"}
+    headers = {"User-Agent": user_agent(), "Authorization": f"bearer {token}"}
     params = {"t": time_filter, "limit": limit, "raw_json": 1}
     try:
-        resp = _get_with_retry(url, params, headers)
+        resp = _api_get(url, params, headers)
         children = resp.json().get("data", {}).get("children", [])
+    except requests.HTTPError as e:
+        status = e.response.status_code if e.response is not None else 0
+        raise RedditAccessError(f"Reddit API refused {url} (HTTP {status})",
+                                _access_reason(status))
     except (requests.RequestException, ValueError) as e:
         raise RuntimeError(f"Failed to fetch top posts from {url}: {e}")
+    print(f"Read {len(children)} post(s) from Reddit's official API.")
     return [c.get("data", {}) for c in children]
 
 
@@ -354,18 +422,25 @@ def cmd_generate():
     print(f"Skipping {len(sent_ids)} post(s) sent in the last {SENT_RETENTION_HOURS:g}h.")
 
     print(f"Fetching top posts from r/{subreddits} (t={time_filter})...")
+    has_keys = bool(os.environ.get("REDDIT_CLIENT_ID") and os.environ.get("REDDIT_CLIENT_SECRET"))
     try:
         raw_posts = fetch_top_posts(subreddits, time_filter)
     except RuntimeError as e:
-        # Without API keys a refused RSS feed skips the day instead of failing
-        # the run (and emailing a failure notice); with keys set, a failure is
-        # real and still raises.
-        if os.environ.get("REDDIT_CLIENT_ID") and os.environ.get("REDDIT_CLIENT_SECRET"):
-            raise
-        print(f"Reddit refused the RSS feed, so no email was sent this run. ({e})")
-        report_status("error", f"Reddit từ chối RSS, không gửi email. ({e})")
         with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
             json.dump({"total": 0, "ids": []}, f)
+        if has_keys:
+            # With app keys a failure is real: note why for the dashboard,
+            # then fail the run so GitHub reports it.
+            reason = getattr(e, "reason", None) or f"Không đọc được Reddit API: {e}."
+            report_status("error", f"{reason} Không gửi email.")
+            write_latest(0, "Reddit API refused")
+            raise
+        # Without app keys a refused RSS feed skips the day instead of
+        # failing the run (and emailing a failure notice).
+        print(f"Reddit refused the RSS feed, so no email was sent this run. ({e})")
+        report_status("error", "Reddit từ chối RSS từ máy chủ GitHub, không gửi email. "
+                      "Cần khóa ứng dụng Reddit: thêm secret REDDIT_CLIENT_ID và "
+                      f"REDDIT_CLIENT_SECRET. ({e})")
         write_latest(0, "Reddit RSS feed refused")
         return
     if not raw_posts:

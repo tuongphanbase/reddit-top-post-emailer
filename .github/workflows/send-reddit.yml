@@ -37,6 +37,8 @@ jobs:
         env:
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
           REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          # The Reddit account that owns the app, for the User-Agent Reddit asks for.
+          REDDIT_USERNAME: ${{ vars.REDDIT_USERNAME }}
           # Optional settings: add them as repository Variables to override.
           SUBREDDITS: ${{ vars.SUBREDDITS }}
           TOP_N: ${{ vars.TOP_N }}

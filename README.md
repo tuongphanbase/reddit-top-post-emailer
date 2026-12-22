@@ -1,8 +1,7 @@
 # Reddit Top Post Emailer
 
 Emails a daily digest of the top Reddit posts (safe-for-work only), as cards
-with a thumbnail, title and subreddit (plus score and comment count when
-Reddit app keys are set). Posts already
+with a thumbnail, title, subreddit, score and comment count. Posts already
 sent in the last 48 hours are skipped, so each email only has new posts.
 
 Runs on GitHub Actions every day at 8:00 AM Vietnam time
@@ -17,18 +16,26 @@ Runs on GitHub Actions every day at 8:00 AM Vietnam time
 
 1. **Gmail App Password**: turn on 2-Step Verification, then create one at
    https://myaccount.google.com/apppasswords.
-2. **Reddit app keys (optional)**: without them the bot reads Reddit's public
-   RSS feed, which needs no account. The feed has no score or NSFW flag, so
-   the email shows posts in Reddit's own top order without points, and a post
-   is skipped as NSFW only when its title or text says so. If you can create a
-   **script** app at https://www.reddit.com/prefs/apps, its client ID and
-   secret switch the bot to Reddit's official API, which has scores, comment
-   counts and a real NSFW flag.
+2. **Reddit app keys (needed on GitHub)**: Reddit refuses its public RSS
+   feed from GitHub's servers (HTTP 429/403), so on GitHub Actions the bot
+   only gets posts through Reddit's official API. Sign in to Reddit, open
+   https://www.reddit.com/prefs/apps and create a **script** app (any
+   redirect URI, e.g. `http://localhost:8080`). Since late 2025 Reddit
+   approves new API access by hand: if the page asks you to request access,
+   describe the use (a personal, read-only daily digest of top posts, one
+   request a day, nothing posted) and wait for Reddit's answer. The bot does
+   not try to get around a refusal (no other hosts, proxies or browser
+   disguises). Without keys it still tries the RSS feed once, which works
+   from a home connection but not from GitHub.
 3. **Add secrets** under Settings -> Secrets and variables -> Actions:
    - `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`
    - `REDDIT_RECIPIENT`: where to send the digest
-   - `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`: optional, from step 2
+   - `REDDIT_CLIENT_ID`: the code under the app's name on the apps page
+   - `REDDIT_CLIENT_SECRET`: the app's "secret"
 4. **Optional settings**: add them as **Variables** (same page, Variables tab):
+   - `REDDIT_USERNAME`: the Reddit account that owns the app (without `u/`),
+     so the User-Agent reads `python:<app>:<version> (by /u/<name>)` as
+     Reddit's API rules ask
    - `SUBREDDITS`: `+`-separated, default `all` (e.g. `worldnews+technology+vietnam`)
    - `TOP_N`: posts per email, default 25
    - `TIME_FILTER`: `hour`, `day`, `week`, `month`, `year` or `all`; default `day`

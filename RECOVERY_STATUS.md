@@ -3,10 +3,11 @@
 **Current state (October 2026):** the repository is complete. The original
 code was lost; `reddit_top_post_emailer.py` was written anew after the
 recovery (the day's top SFW posts, already-sent posts skipped), with its
-scheduled workflow, tests and the status dashboard in `docs/`. Reddit blocks
-its anonymous API from GitHub's servers, so emails need the
-`REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` secrets; without them each run
-is skipped with a warning.
+scheduled workflow, tests and the status dashboard in `docs/`. Reddit refuses
+its anonymous API and RSS feed from GitHub's servers, so emails need the
+`REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` secrets of a Reddit script app
+(which Reddit now has to approve); without them each run is skipped with an
+error note for the dashboard and no email.
 
 The notes below describe the recovery itself.
 

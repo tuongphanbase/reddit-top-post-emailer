@@ -2,7 +2,7 @@
 
 Without app keys the bot reads Reddit's public RSS feed: posts keep the
 feed's order, NSFW-marked posts are dropped, the email leaves out the
-missing score, and old.reddit.com is tried when www is refused.
+missing score, and a refused feed is accepted (no other host is tried).
 """
 import os
 import sys
@@ -86,21 +86,35 @@ class FetchRss(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_without_keys_uses_rss_and_falls_back_to_old_reddit(self):
+    def test_without_keys_uses_rss(self):
         calls = []
 
         def fake_get(url, **kwargs):
             calls.append(url)
-            return response(403) if url.startswith("https://www.") else response(200, FEED)
+            return response(200, FEED)
 
         with mock.patch.dict(os.environ, {"REDDIT_CLIENT_ID": "", "REDDIT_CLIENT_SECRET": ""}), \
                 mock.patch.object(emailer.requests, "get", side_effect=fake_get):
             posts = emailer.fetch_top_posts("all", "day")
         self.assertEqual(len(posts), 3)
-        self.assertEqual(calls, ["https://www.reddit.com/r/all/top/.rss",
-                                 "https://old.reddit.com/r/all/top/.rss"])
+        self.assertEqual(calls, ["https://www.reddit.com/r/all/top/.rss"])
 
-    def test_both_feeds_refused_raises(self):
+    def test_refused_feed_is_not_worked_around(self):
+        # A 403 or 429 from Reddit is accepted: no retry, no other host.
+        for status in (403, 429):
+            calls = []
+
+            def fake_get(url, **kwargs):
+                calls.append(url)
+                return response(status)
+
+            with mock.patch.dict(os.environ, {"REDDIT_CLIENT_ID": "", "REDDIT_CLIENT_SECRET": ""}), \
+                    mock.patch.object(emailer.requests, "get", side_effect=fake_get):
+                with self.assertRaises(RuntimeError):
+                    emailer.fetch_top_posts("all", "day")
+            self.assertEqual(calls, ["https://www.reddit.com/r/all/top/.rss"], status)
+
+    def test_refused_feed_raises(self):
         with mock.patch.dict(os.environ, {"REDDIT_CLIENT_ID": "", "REDDIT_CLIENT_SECRET": ""}), \
                 mock.patch.object(emailer.requests, "get", return_value=response(403)):
             with self.assertRaises(RuntimeError):
