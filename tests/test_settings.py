@@ -51,30 +51,20 @@ class Settings(unittest.TestCase):
         load(unset=setting_names())
 
 
-class BlockedByReddit(unittest.TestCase):
-    def run_generate(self, env):
-        m = load(env, unset=["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"] if not env else ())
+class SourceDown(unittest.TestCase):
+    def test_unreadable_source_skips_the_run(self):
+        m = load()
         cwd = os.getcwd()
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, env), \
-                mock.patch.object(m, "fetch_top_posts", side_effect=RuntimeError("403 Blocked")), \
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(m, "fetch_top_stories", side_effect=RuntimeError("503")), \
                 mock.patch.object(m, "write_latest"):
             os.chdir(tmp)
             try:
                 m.cmd_generate()
                 with open(os.path.join(m.EMAIL_DIR, "meta.json"), encoding="utf-8") as f:
-                    return f.read()
+                    self.assertIn('"total": 0', f.read())
             finally:
                 os.chdir(cwd)
-
-    def test_without_credentials_the_run_is_skipped(self):
-        with mock.patch.dict(os.environ):
-            os.environ.pop("REDDIT_CLIENT_ID", None)
-            os.environ.pop("REDDIT_CLIENT_SECRET", None)
-            self.assertIn('"total": 0', self.run_generate({}))
-
-    def test_with_credentials_a_failure_is_real(self):
-        with self.assertRaises(RuntimeError):
-            self.run_generate({"REDDIT_CLIENT_ID": "id", "REDDIT_CLIENT_SECRET": "secret"})
 
 
 if __name__ == "__main__":

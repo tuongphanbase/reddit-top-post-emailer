@@ -1,7 +1,7 @@
 """Run: python -m unittest discover tests
 
-Notes for the emailer dashboard: a refused feed or 0 posts leaves an error
-and no email goes out.
+Notes for the emailer dashboard: an unreadable source or 0 stories leaves
+an error and no email goes out.
 """
 import contextlib
 import io
@@ -15,7 +15,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_settings import load  # noqa: E402
 
-emailer = load(unset=["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"])
+emailer = load()
 
 
 class StatusNotes(unittest.TestCase):
@@ -25,11 +25,9 @@ class StatusNotes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             os.chdir(tmp)
             try:
-                with mock.patch.object(emailer, "fetch_top_posts", **fetch), \
-                        mock.patch.object(emailer, "load_sent_ids", return_value=set()), \
-                        mock.patch.dict(os.environ, {}, clear=False), \
+                with mock.patch.object(emailer, "fetch_top_stories", **fetch), \
+                        mock.patch.object(emailer, "load_sent_ids", return_value={}), \
                         contextlib.redirect_stdout(out):
-                    os.environ.pop("REDDIT_CLIENT_ID", None)
                     emailer.cmd_generate()
                 with open(os.path.join(emailer.EMAIL_DIR, "meta.json")) as f:
                     meta = json.load(f)
@@ -39,16 +37,26 @@ class StatusNotes(unittest.TestCase):
                 os.chdir(cwd)
         return out.getvalue(), meta, latest
 
-    def test_zero_posts_is_an_error(self):
+    def test_zero_stories_is_an_error(self):
         out, meta, latest = self.generate(return_value=[])
         self.assertEqual(meta["total"], 0)
-        self.assertEqual(latest["status"], "Reddit returned 0 posts")
-        self.assertIn("::error title=bot-status::", out)
+        self.assertEqual(latest["status"], "source failed")
+        self.assertIn("::error title=bot-status::Hacker News trả về 0 bài", out)
 
-    def test_refused_feed_is_an_error(self):
-        out, meta, _ = self.generate(side_effect=RuntimeError("403"))
+    def test_unreadable_source_is_an_error(self):
+        out, meta, latest = self.generate(side_effect=RuntimeError("503"))
         self.assertEqual(meta["total"], 0)
-        self.assertIn("::error title=bot-status::Reddit từ chối RSS", out)
+        self.assertEqual(latest["status"], "source failed")
+        self.assertIn("::error title=bot-status::Không đọc được Hacker News", out)
+
+    def test_ok_run(self):
+        story = {"id": 1, "type": "story", "title": "T", "url": "https://a.example/x",
+                 "score": 10, "descendants": 2}
+        out, meta, latest = self.generate(return_value=[story])
+        self.assertEqual(meta, {"total": 1, "ids": ["hn_1"]})
+        self.assertEqual(latest["status"], "ok")
+        self.assertEqual(latest["source"], "Hacker News")
+        self.assertNotIn("bot-status", out)
 
 
 if __name__ == "__main__":

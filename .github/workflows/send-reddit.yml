@@ -1,4 +1,4 @@
-name: Send Reddit Top Posts
+name: Send Hacker News Top Stories
 
 on:
   schedule:
@@ -35,14 +35,9 @@ jobs:
 
       - name: Generate email
         env:
-          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
-          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
-          # The Reddit account that owns the app, for the User-Agent Reddit asks for.
-          REDDIT_USERNAME: ${{ vars.REDDIT_USERNAME }}
           # Optional settings: add them as repository Variables to override.
-          SUBREDDITS: ${{ vars.SUBREDDITS }}
+          HN_LIST: ${{ vars.HN_LIST }}
           TOP_N: ${{ vars.TOP_N }}
-          TIME_FILTER: ${{ vars.TIME_FILTER }}
           TIMEZONE: "Asia/Ho_Chi_Minh"
         run: python reddit_top_post_emailer.py generate
 
@@ -66,7 +61,7 @@ jobs:
             [ -f "$f" ] && git add "$f"
           done
           if ! git diff --cached --quiet; then
-            git commit -q -m "Update sent post history [skip ci]"
+            git commit -q -m "Update sent story history [skip ci]"
             git pull -q --rebase origin "$GITHUB_REF_NAME"
             git push -q origin "HEAD:$GITHUB_REF_NAME"
           fi

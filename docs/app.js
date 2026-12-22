@@ -1,18 +1,21 @@
 // Fills the status panel from latest.json, which every run of the bot rewrites.
 const STATUS_TEXT = {
   'ok': ['Gửi email bình thường', 'success'],
-  'no new memes': ['Không có meme mới để gửi', ''],
   'no new posts': ['Không có bài mới để gửi', ''],
-  'blocked by Reddit - API credentials needed': ['Bị Reddit chặn', 'warning'],
-  'Reddit RSS feed refused': ['Reddit từ chối nguồn RSS', 'warning'],
+  'source failed': ['Không đọc được Hacker News', 'warning'],
+  'blocked by Reddit - API credentials needed': ['Bị Reddit chặn (nguồn cũ)', 'warning'],
+  'Reddit RSS feed refused': ['Reddit từ chối (nguồn cũ)', 'warning'],
+  'Reddit API refused': ['Reddit từ chối (nguồn cũ)', 'warning'],
 };
 const NOTES = {
+  'source failed':
+    'Lần chạy này không đọc được Hacker News nên không gửi email. Bot sẽ thử lại ở lần chạy sau.',
   'blocked by Reddit - API credentials needed':
-    'Reddit chặn API ẩn danh từ máy chủ GitHub, nên lần chạy này không gửi email. ' +
-    'Thêm hai secret REDDIT_CLIENT_ID và REDDIT_CLIENT_SECRET vào repo (Settings → Secrets and variables → Actions) để bot gửi lại.',
+    'Bot đã chuyển sang Hacker News; lần chạy kế tiếp sẽ ghi trạng thái mới.',
   'Reddit RSS feed refused':
-    'Reddit từ chối nguồn RSS công khai (cả www và old.reddit.com) ở lần chạy này, nên không gửi email. ' +
-    'Bot sẽ thử lại ở lần chạy sau.',
+    'Bot đã chuyển sang Hacker News; lần chạy kế tiếp sẽ ghi trạng thái mới.',
+  'Reddit API refused':
+    'Bot đã chuyển sang Hacker News; lần chạy kế tiếp sẽ ghi trạng thái mới.',
 };
 
 function timeAgo(d){

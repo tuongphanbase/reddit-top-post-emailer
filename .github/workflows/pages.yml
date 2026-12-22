@@ -5,7 +5,7 @@ on:
   # The bot commits docs/latest.json with [skip ci], which does not start
   # the push trigger, so redeploy after each run to show the new status.
   workflow_run:
-    workflows: ["Send Reddit Top Posts"]
+    workflows: ["Send Hacker News Top Stories"]
     types: [completed]
   workflow_dispatch:
 permissions:
