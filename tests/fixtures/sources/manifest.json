@@ -1,0 +1,324 @@
+{
+ "captured_at": "2026-12-22T09:29:48Z",
+ "checks": {
+  "Hacker News top stories": {
+   "error": null,
+   "requests": [
+    "GET https://hacker-news.firebaseio.com/v0/topstories.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51002442.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50999227.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51000839.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51002896.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51000756.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51002999.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51002983.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50995718.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50999634.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50996047.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51000903.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50987780.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51002321.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50993391.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51001011.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50989360.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50994007.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51000025.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51001491.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50999318.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/51001954.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50960488.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50999499.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50982424.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50950740.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50994523.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50968126.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50992330.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50995231.json",
+    "GET https://hacker-news.firebaseio.com/v0/item/50997263.json"
+   ],
+   "seconds": 1.2,
+   "status": "answered"
+  }
+ },
+ "responses": {
+  "GET https://hacker-news.firebaseio.com/v0/item/50950740.json": {
+   "encoding": "utf-8",
+   "file": "026-hacker-news-firebaseio-com-v0-item-50950740-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50950740.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50960488.json": {
+   "encoding": "utf-8",
+   "file": "023-hacker-news-firebaseio-com-v0-item-50960488-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50960488.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50968126.json": {
+   "encoding": "utf-8",
+   "file": "028-hacker-news-firebaseio-com-v0-item-50968126-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50968126.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50982424.json": {
+   "encoding": "utf-8",
+   "file": "025-hacker-news-firebaseio-com-v0-item-50982424-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50982424.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50987780.json": {
+   "encoding": "utf-8",
+   "file": "013-hacker-news-firebaseio-com-v0-item-50987780-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50987780.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50989360.json": {
+   "encoding": "utf-8",
+   "file": "017-hacker-news-firebaseio-com-v0-item-50989360-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50989360.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50992330.json": {
+   "encoding": "utf-8",
+   "file": "029-hacker-news-firebaseio-com-v0-item-50992330-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50992330.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50993391.json": {
+   "encoding": "utf-8",
+   "file": "015-hacker-news-firebaseio-com-v0-item-50993391-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50993391.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50994007.json": {
+   "encoding": "utf-8",
+   "file": "018-hacker-news-firebaseio-com-v0-item-50994007-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50994007.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50994523.json": {
+   "encoding": "utf-8",
+   "file": "027-hacker-news-firebaseio-com-v0-item-50994523-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50994523.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50995231.json": {
+   "encoding": "utf-8",
+   "file": "030-hacker-news-firebaseio-com-v0-item-50995231-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50995231.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50995718.json": {
+   "encoding": "utf-8",
+   "file": "009-hacker-news-firebaseio-com-v0-item-50995718-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50995718.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50996047.json": {
+   "encoding": "utf-8",
+   "file": "011-hacker-news-firebaseio-com-v0-item-50996047-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50996047.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50997263.json": {
+   "encoding": "utf-8",
+   "file": "031-hacker-news-firebaseio-com-v0-item-50997263-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50997263.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50999227.json": {
+   "encoding": "utf-8",
+   "file": "003-hacker-news-firebaseio-com-v0-item-50999227-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50999227.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50999318.json": {
+   "encoding": "utf-8",
+   "file": "021-hacker-news-firebaseio-com-v0-item-50999318-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50999318.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50999499.json": {
+   "encoding": "utf-8",
+   "file": "024-hacker-news-firebaseio-com-v0-item-50999499-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50999499.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/50999634.json": {
+   "encoding": "utf-8",
+   "file": "010-hacker-news-firebaseio-com-v0-item-50999634-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/50999634.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51000025.json": {
+   "encoding": "utf-8",
+   "file": "019-hacker-news-firebaseio-com-v0-item-51000025-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51000025.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51000756.json": {
+   "encoding": "utf-8",
+   "file": "006-hacker-news-firebaseio-com-v0-item-51000756-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51000756.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51000839.json": {
+   "encoding": "utf-8",
+   "file": "004-hacker-news-firebaseio-com-v0-item-51000839-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51000839.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51000903.json": {
+   "encoding": "utf-8",
+   "file": "012-hacker-news-firebaseio-com-v0-item-51000903-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51000903.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51001011.json": {
+   "encoding": "utf-8",
+   "file": "016-hacker-news-firebaseio-com-v0-item-51001011-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51001011.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51001491.json": {
+   "encoding": "utf-8",
+   "file": "020-hacker-news-firebaseio-com-v0-item-51001491-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51001491.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51001954.json": {
+   "encoding": "utf-8",
+   "file": "022-hacker-news-firebaseio-com-v0-item-51001954-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51001954.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51002321.json": {
+   "encoding": "utf-8",
+   "file": "014-hacker-news-firebaseio-com-v0-item-51002321-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51002321.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51002442.json": {
+   "encoding": "utf-8",
+   "file": "002-hacker-news-firebaseio-com-v0-item-51002442-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51002442.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51002896.json": {
+   "encoding": "utf-8",
+   "file": "005-hacker-news-firebaseio-com-v0-item-51002896-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51002896.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51002983.json": {
+   "encoding": "utf-8",
+   "file": "008-hacker-news-firebaseio-com-v0-item-51002983-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51002983.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/item/51002999.json": {
+   "encoding": "utf-8",
+   "file": "007-hacker-news-firebaseio-com-v0-item-51002999-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/item/51002999.json"
+  },
+  "GET https://hacker-news.firebaseio.com/v0/topstories.json": {
+   "encoding": "utf-8",
+   "file": "001-hacker-news-firebaseio-com-v0-topstories-json.json.gz",
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   },
+   "status": 200,
+   "url": "https://hacker-news.firebaseio.com/v0/topstories.json"
+  }
+ }
+}
