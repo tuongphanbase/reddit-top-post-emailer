@@ -2,8 +2,15 @@ name: Send Hacker News Top Stories
 
 on:
   schedule:
-    # 01:00 UTC every day = 8:00 AM in Vietnam (UTC+7). Cron is always UTC.
+    # From 01:00 UTC = 8:00 AM in Vietnam (UTC+7). Cron is always UTC.
+    # GitHub starts scheduled runs hours late or drops them, so several
+    # morning times are listed; the first scheduled run from 8:00 (Vietnam
+    # time) sends and state/daily_done.json makes the rest of the day skip.
     - cron: "0 1 * * *"
+    - cron: "30 1 * * *"
+    - cron: "0 2 * * *"
+    - cron: "30 2 * * *"
+    - cron: "0 3 * * *"
   workflow_dispatch: {}   # lets you trigger it manually from the Actions tab to test
 
 permissions:
@@ -33,7 +40,17 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Is today's email due?
+        id: due
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -c "import botkit; botkit.github_output_daily_due(8)"
+          else
+            echo "due=true" >> "$GITHUB_OUTPUT"   # a manual run always runs
+          fi
+
       - name: Generate email
+        if: steps.due.outputs.due == 'true'
         env:
           # Optional settings: add them as repository Variables to override.
           HN_LIST: ${{ vars.HN_LIST }}
@@ -42,11 +59,11 @@ jobs:
         run: python reddit_top_post_emailer.py generate
 
       - name: Warn that the Gmail secrets are missing
-        if: env.HAS_GMAIL != 'true'
+        if: steps.due.outputs.due == 'true' && env.HAS_GMAIL != 'true'
         run: echo "::warning::GMAIL_ADDRESS / GMAIL_APP_PASSWORD secrets are not set, so no email was sent. Add them in Settings -> Secrets and variables -> Actions."
 
       - name: Send email
-        if: env.HAS_GMAIL == 'true'
+        if: steps.due.outputs.due == 'true' && env.HAS_GMAIL == 'true'
         env:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -57,7 +74,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          for f in state/sent_ids.json docs/latest.json; do
+          for f in state/sent_ids.json state/daily_done.json docs/latest.json; do
             [ -f "$f" ] && git add "$f"
           done
           if ! git diff --cached --quiet; then

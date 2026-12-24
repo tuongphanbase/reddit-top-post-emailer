@@ -284,6 +284,7 @@ def cmd_generate():
     if not stories:
         print("No new stories.")
         _no_email("no new posts", None)
+        botkit.mark_daily_done()  # nothing new is today's answer too; a failed read is retried
         return
 
     timezone_name = os.environ.get("TIMEZONE") or "Asia/Ho_Chi_Minh"
@@ -326,6 +327,7 @@ def cmd_send():
 
     # Only record stories as sent once the email actually went out.
     save_sent_ids(load_sent_ids(), meta.get("ids", []))
+    botkit.mark_daily_done()
     print(f"Recorded {len(meta.get('ids', []))} story ID(s) in {STATE_FILE}.")
 
 

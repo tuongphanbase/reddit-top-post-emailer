@@ -37,6 +37,11 @@ class StatusNotes(unittest.TestCase):
                 os.chdir(cwd)
         return out.getvalue(), meta, latest
 
+    def done_after(self, **fetch):
+        with mock.patch.object(emailer.botkit, "mark_daily_done") as done:
+            self.generate(**fetch)
+        return done.called
+
     def test_zero_stories_is_an_error(self):
         out, meta, latest = self.generate(return_value=[])
         self.assertEqual(meta["total"], 0)
@@ -57,6 +62,13 @@ class StatusNotes(unittest.TestCase):
         self.assertEqual(latest["status"], "ok")
         self.assertEqual(latest["source"], "Hacker News")
         self.assertNotIn("bot-status", out)
+
+    def test_the_day_is_done_only_when_hacker_news_answered(self):
+        story = {"id": 1, "type": "story", "title": "T", "url": "https://a.example/x", "score": 10}
+        with mock.patch.object(emailer, "select_stories", return_value=[]):
+            self.assertTrue(self.done_after(return_value=[story]))  # nothing new: done for today
+        self.assertFalse(self.done_after(side_effect=RuntimeError("503")))  # retried by the next run
+        self.assertFalse(self.done_after(return_value=[story]))  # marked only once the email is sent
 
 
 if __name__ == "__main__":
