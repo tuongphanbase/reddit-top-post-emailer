@@ -1,5 +1,7 @@
 # Hacker News Top Stories Emailer
 
+Live page: https://tuongphanbase.github.io/reddit-top-post-emailer/
+
 Emails a daily digest of the top Hacker News stories, as cards with the
 title, the site, points and comment count; the points link opens the HN
 discussion. Stories already sent in the last 48 hours are skipped, so each
