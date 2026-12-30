@@ -39,6 +39,13 @@ async function load(){
   state.textContent = label;
   state.className = `tag ${cls}`;
   document.getElementById('items').textContent = data.item_count ?? '—';
+  const gh = data.github;
+  if(gh){
+    const GH_TEXT = {'ok': 'repo mới', 'no new repos': 'không có repo mới', 'source failed': 'không đọc được GitHub'};
+    const via = gh.source === 'search' ? ' (tìm kiếm thay cho trang Trending)' : '';
+    document.getElementById('github').textContent =
+      gh.status === 'ok' ? `${gh.item_count} ${GH_TEXT.ok}${via}` : (GH_TEXT[gh.status] || gh.status);
+  }
   if(data.updated_at){
     const d = new Date(data.updated_at);
     const p2 = (n) => String(n).padStart(2, '0');

@@ -61,11 +61,23 @@ jobs:
         if: steps.due.outputs.due == 'true'
         run: python reddit_top_post_emailer.py digest
 
+      # "GitHub nổi bật" in the same morning summary: one read of
+      # github.com/trending (one search on GitHub's API only when that page
+      # fails). A failure here never stops the Hacker News part.
+      - name: Save GitHub's trending repositories for the morning summary
+        if: steps.due.outputs.due == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TRENDING_TOP_N: ${{ vars.GH_TRENDING_TOP_N }}
+          GH_TRENDING_SEEN_DAYS: ${{ vars.GH_TRENDING_SEEN_DAYS }}
+        run: python github_trending.py
+
       - name: Save sent-post history and dashboard status
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          for f in state/sent_ids.json state/daily_done.json docs/latest.json docs/digest.json; do
+          for f in state/sent_ids.json state/daily_done.json state/github_seen.json docs/latest.json docs/digest.json docs/github-digest.json; do
             [ -f "$f" ] && git add "$f"
           done
           if ! git diff --cached --quiet; then

@@ -16,6 +16,23 @@ stories to `docs/digest.json`, and the "Tổng hợp buổi sáng" email of
 (from 7:00) lists them in its "Hacker News" section. `generate` then `send`
 still sends a separate email by hand, with the secrets below.
 
+## GitHub nổi bật (since 30/12/2026)
+
+The same morning run also reads https://github.com/trending (every language,
+the whole world) and saves the repositories rising fastest today to
+`docs/github-digest.json`; the morning summary lists them in its
+"GitHub nổi bật" section: name, stars gained today, language, a short
+Vietnamese label from keyword rules ("AI, thư viện", "công cụ dòng lệnh",
+...) and the repository's own description, kept as written (no translation
+without an API key). A repository shown once is skipped for 7 days
+(`state/github_seen.json`), so each morning only has new ones.
+
+It makes one request a day (`github_trending.py`); only when the trending
+page can't be read does one search on GitHub's API (repositories made in
+the last week, most stars first) stand in for it. A failure here never
+stops the Hacker News part. Optional Variables: `GH_TRENDING_TOP_N`
+(default 10), `GH_TRENDING_SEEN_DAYS` (default 7).
+
 > This repository started as a Reddit digest. Reddit refuses its feed from
 > GitHub's servers and now approves API access by hand, so in December 2026
 > the bot switched to Hacker News' official, open API
@@ -46,6 +63,7 @@ UTC: `0 1 * * *` is 01:00 UTC = 8:00 AM in Vietnam.
 ## Files
 
 - `reddit_top_post_emailer.py`: fetches stories and sends the email
+- `github_trending.py`: the "GitHub nổi bật" section
 - `state/sent_ids.json`: recently sent stories (committed by the workflow)
 - `docs/`: status dashboard; `docs/latest.json` is updated after each run
 - `RECOVERY_STATUS.md`: notes from the account recovery
