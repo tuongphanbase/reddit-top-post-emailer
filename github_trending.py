@@ -221,9 +221,11 @@ def load_seen(now=None, days=None):
 
 
 def select(repos, seen, top_n):
-    """Repositories not shown recently, in GitHub's order (most risen first)."""
+    """Repositories not shown recently, most stars gained first (ties, and
+    search results without that count, keep GitHub's order)."""
     picked, names = [], set()
-    for repo in repos:
+    ranked = sorted(repos, key=lambda r: -(r.get("stars_period") or 0))
+    for repo in ranked:
         key = repo["name"].lower()
         if key in seen or key in names:
             continue

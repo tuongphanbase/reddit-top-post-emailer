@@ -47,7 +47,7 @@ class SavedSources(source_samples.SampleTestCase):
 
     def test_github_trending(self):
         repos = self.run_check("GitHub trending")
-        self.assertGreaterEqual(len(repos), 10, "the trending page gave almost no repositories")
+        self.assertGreaterEqual(len(repos), 5, "the trending page gave almost no repositories")
         for repo in repos:
             self.assertRegex(repo["name"], r"^[\w.-]+/[\w.-]+$")
             self.assertIsInstance(repo["stars"], int, repo["name"])

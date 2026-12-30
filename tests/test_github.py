@@ -93,7 +93,12 @@ class Choose(InScratchDir):
         seen = {"acme/agent-kit": NOW.isoformat()}
         self.assertEqual([r["name"] for r in gt.select(repos, seen, 10)],
                          ["rust-dev/fastgrep", "someone/awesome-things"])
-        self.assertEqual(len(gt.select(repos, {}, 2)), 2)
+        self.assertEqual([r["name"] for r in gt.select(repos, {}, 2)], ["acme/agent-kit", "rust-dev/fastgrep"])
+
+    def test_most_stars_gained_first(self):
+        repos = [{"name": "a/slow", "stars_period": 5}, {"name": "b/fast", "stars_period": 900},
+                 {"name": "c/none", "stars_period": None}]
+        self.assertEqual([r["name"] for r in gt.select(repos, {}, 3)], ["b/fast", "a/slow", "c/none"])
 
     def test_old_seen_entries_expire(self):
         os.makedirs("state")
