@@ -13,13 +13,19 @@ Hacker News; the file and repository keep their old names so the workflow,
 secrets and dashboard links stay the same.
 
 Runs in two phases, like the sibling 9gag-meme-emailer, so the GitHub Actions
-workflow can commit the sent-story history after a successful send:
+workflow can commit the sent-story history afterwards:
 
     python reddit_top_post_emailer.py generate
         -> fetches stories and writes the email (subject/html/text) to ./email/
 
+    python reddit_top_post_emailer.py digest
+        -> saves those stories to docs/digest.json for emailer-dashboard's
+           morning summary email, then records them as sent. Since 30/12/2026
+           this is what the workflow runs: no email of its own.
+
     python reddit_top_post_emailer.py send
         -> sends ./email/* via Gmail SMTP, then records the stories as sent
+           (kept for a separate email sent by hand)
 
 SETUP
 -----
@@ -254,7 +260,7 @@ def write_latest(item_count, status):
 
 def _no_email(status, note):
     with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
-        json.dump({"total": 0, "ids": []}, f)
+        json.dump({"total": 0, "ids": [], "status": status}, f)
     write_latest(0, status)
     if note:
         report_status("error", note)
@@ -302,7 +308,7 @@ def cmd_generate():
     with open(os.path.join(EMAIL_DIR, "body.txt"), "w") as f:
         f.write(build_plain_text(stories))
     with open(os.path.join(EMAIL_DIR, "meta.json"), "w") as f:
-        json.dump({"total": len(stories), "ids": [s["id"] for s in stories]}, f)
+        json.dump({"total": len(stories), "ids": [s["id"] for s in stories], "stories": stories}, f)
     write_latest(len(stories), "ok")
 
     for s in stories:
@@ -331,14 +337,34 @@ def cmd_send():
     print(f"Recorded {len(meta.get('ids', []))} story ID(s) in {STATE_FILE}.")
 
 
+def digest_items(stories):
+    """Stories as items of the morning summary (botkit.save_digest)."""
+    return [{"id": s["id"], "title": s["title"], "url": s["link"],
+             "meta": stats_text(s) + (f" \u00b7 {s['site']}" if s.get("site") else "")} for s in stories]
+
+
+def cmd_digest():
+    """Save the generated stories for emailer-dashboard's morning summary
+    email (docs/digest.json) and record them as sent. A run that could not
+    read Hacker News saves nothing, so the next run tries again."""
+    with open(os.path.join(EMAIL_DIR, "meta.json")) as f:
+        meta = json.load(f)
+    stories = meta.get("stories") or []
+    if not stories and meta.get("status") != "no new posts":
+        print("Hacker News could not be read - nothing saved; the next run tries again.")
+        return
+    botkit.save_digest(items=digest_items(stories), link=("Trang nhất Hacker News", "https://news.ycombinator.com/"))
+    save_sent_ids(load_sent_ids(), meta.get("ids", []))
+    botkit.mark_daily_done()
+    print(f"Saved {len(stories)} story(ies) to {botkit.DIGEST_FILE} and recorded them as sent.")
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("generate", "send"):
-        print("Usage: python reddit_top_post_emailer.py [generate|send]", file=sys.stderr)
+    commands = {"generate": cmd_generate, "digest": cmd_digest, "send": cmd_send}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        print("Usage: python reddit_top_post_emailer.py [generate|digest|send]", file=sys.stderr)
         sys.exit(1)
-    if sys.argv[1] == "generate":
-        cmd_generate()
-    else:
-        cmd_send()
+    commands[sys.argv[1]]()
 
 
 if __name__ == "__main__":

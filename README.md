@@ -7,8 +7,14 @@ title, the site, points and comment count; the points link opens the HN
 discussion. Stories already sent in the last 48 hours are skipped, so each
 email only has new stories.
 
-Runs on GitHub Actions every day at 8:00 AM Vietnam time
+Runs on GitHub Actions every day from 5:00 AM Vietnam time
 (`.github/workflows/send-reddit.yml`); nothing needs to run on your computer.
+
+Since 30/12/2026 the bot sends no email of its own: it saves the day's
+stories to `docs/digest.json`, and the "Tổng hợp buổi sáng" email of
+[emailer-dashboard](https://github.com/tuongphanbase/emailer-dashboard)
+(from 7:00) lists them in its "Hacker News" section. `generate` then `send`
+still sends a separate email by hand, with the secrets below.
 
 > This repository started as a Reddit digest. Reddit refuses its feed from
 > GitHub's servers and now approves API access by hand, so in December 2026

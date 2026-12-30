@@ -58,7 +58,8 @@ class StatusNotes(unittest.TestCase):
         story = {"id": 1, "type": "story", "title": "T", "url": "https://a.example/x",
                  "score": 10, "descendants": 2}
         out, meta, latest = self.generate(return_value=[story])
-        self.assertEqual(meta, {"total": 1, "ids": ["hn_1"]})
+        self.assertEqual((meta["total"], meta["ids"]), (1, ["hn_1"]))
+        self.assertEqual(meta["stories"][0]["link"], "https://a.example/x")
         self.assertEqual(latest["status"], "ok")
         self.assertEqual(latest["source"], "Hacker News")
         self.assertNotIn("bot-status", out)
@@ -69,6 +70,41 @@ class StatusNotes(unittest.TestCase):
             self.assertTrue(self.done_after(return_value=[story]))  # nothing new: done for today
         self.assertFalse(self.done_after(side_effect=RuntimeError("503")))  # retried by the next run
         self.assertFalse(self.done_after(return_value=[story]))  # marked only once the email is sent
+
+
+class Digest(unittest.TestCase):
+    def run_digest(self, meta):
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                os.makedirs(emailer.EMAIL_DIR)
+                with open(os.path.join(emailer.EMAIL_DIR, "meta.json"), "w") as f:
+                    json.dump(meta, f)
+                with mock.patch.object(emailer.botkit, "mark_daily_done") as done, \
+                        mock.patch.object(emailer, "save_sent_ids") as sent, \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    emailer.cmd_digest()
+                saved = emailer.botkit.load_json(emailer.botkit.DIGEST_FILE)
+            finally:
+                os.chdir(cwd)
+        return saved, done.called, sent.call_args
+
+    def test_stories_go_to_the_morning_summary(self):
+        story = {"id": "hn_1", "title": "T", "site": "a.example", "link": "https://a.example/x",
+                 "discussion": "https://news.ycombinator.com/item?id=1", "score": 10, "comments": 2, "rank": 1}
+        saved, done, sent = self.run_digest({"total": 1, "ids": ["hn_1"], "stories": [story]})
+        self.assertEqual(saved["items"], [{"id": "hn_1", "title": "T", "url": "https://a.example/x",
+                                           "meta": "10 points \u00b7 2 comments \u00b7 a.example"}])
+        self.assertTrue(done)
+        self.assertEqual(sent[0][1], ["hn_1"])
+
+    def test_nothing_new_is_saved_but_a_failed_read_is_not(self):
+        saved, done, _ = self.run_digest({"total": 0, "ids": [], "status": "no new posts"})
+        self.assertEqual(saved["items"], [])
+        saved, done, _ = self.run_digest({"total": 0, "ids": [], "status": "source failed"})
+        self.assertIsNone(saved)
+        self.assertFalse(done)
 
 
 if __name__ == "__main__":
