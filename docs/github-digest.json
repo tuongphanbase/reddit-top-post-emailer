@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T02:15:36+00:00",
+  "generated_at": "2027-01-01T02:30:58+00:00",
   "link": [
     "GitHub Trending",
     "https://github.com/trending"
@@ -7,64 +7,52 @@
   "blocks": [],
   "items": [
     {
-      "id": "gh_cursor/plugins",
-      "title": "cursor/plugins",
-      "url": "https://github.com/cursor/plugins",
-      "meta": "+2.574 sao hôm nay · TypeScript · tiện ích mở rộng · Cursor plugin specification and official plugins"
+      "id": "gh_firecrawl/firecrawl",
+      "title": "firecrawl/firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "meta": "+1.189 sao hôm nay · TypeScript · AI, thư viện · Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
     },
     {
-      "id": "gh_0x0funky/agent-sprite-forge",
-      "title": "0x0funky/agent-sprite-forge",
-      "url": "https://github.com/0x0funky/agent-sprite-forge",
-      "meta": "+2.326 sao hôm nay · Python · AI · Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser."
+      "id": "gh_opendatalab/mineru",
+      "title": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "meta": "+968 sao hôm nay · Python · AI · Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows."
     },
     {
-      "id": "gh_bittersecurity/decepticon",
-      "title": "BitterSecurity/Decepticon",
-      "url": "https://github.com/BitterSecurity/Decepticon",
-      "meta": "+2.052 sao hôm nay · Python · AI · Autonomous Hacking Agent for Red Team"
+      "id": "gh_bytedance/deer-flow",
+      "title": "bytedance/deer-flow",
+      "url": "https://github.com/bytedance/deer-flow",
+      "meta": "+376 sao hôm nay · Python · An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message…"
     },
     {
-      "id": "gh_mattpocock/skills",
-      "title": "mattpocock/skills",
-      "url": "https://github.com/mattpocock/skills",
-      "meta": "+1.689 sao hôm nay · Shell · AI · Skills for Real Engineers. Straight from my .agents directory."
+      "id": "gh_shinyobjectz/raea",
+      "title": "shinyobjectz/raea",
+      "url": "https://github.com/shinyobjectz/raea",
+      "meta": "+318 sao hôm nay · TypeScript · AI · Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games in TypeScript, with Solid and Three.js, rendered on your own GPU…"
     },
     {
-      "id": "gh_physicsdolphin/nv-uefi-unlocker",
-      "title": "physicsdolphin/nv-uefi-unlocker",
-      "url": "https://github.com/physicsdolphin/nv-uefi-unlocker",
-      "meta": "+1.170 sao hôm nay · Rust · UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -> FWSEC/WPR2 ->…"
+      "id": "gh_openbmb/minicpm-o",
+      "title": "OpenBMB/MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "meta": "+213 sao hôm nay · Python · See, listen, and speak while thinking and acting."
     },
     {
-      "id": "gh_togg53192-cmd/jailbreaks",
-      "title": "togg53192-cmd/jailbreaks",
-      "url": "https://github.com/togg53192-cmd/jailbreaks",
-      "meta": "+1.164 sao hôm nay · danh sách tổng hợp · LIST OF ALL MY JAILBREAKS"
+      "id": "gh_keygraphhq/shannon",
+      "title": "KeygraphHQ/shannon",
+      "url": "https://github.com/KeygraphHQ/shannon",
+      "meta": "+207 sao hôm nay · TypeScript · AI · Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove…"
     },
     {
-      "id": "gh_pbakaus/impeccable",
-      "title": "pbakaus/impeccable",
-      "url": "https://github.com/pbakaus/impeccable",
-      "meta": "+1.065 sao hôm nay · Rust · AI · The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships."
+      "id": "gh_soxoj/maigret",
+      "title": "soxoj/maigret",
+      "url": "https://github.com/soxoj/maigret",
+      "meta": "+152 sao hôm nay · Python · 🕵️‍♂️ Collect a dossier on a person by username from 30K websites"
     },
     {
-      "id": "gh_thisnick/agent-wechat",
-      "title": "thisnick/agent-wechat",
-      "url": "https://github.com/thisnick/agent-wechat",
-      "meta": "+1.024 sao hôm nay · HTML · Paused. Updates: thisnick.me/updates"
-    },
-    {
-      "id": "gh_nousresearch/hermes-agent",
-      "title": "NousResearch/hermes-agent",
-      "url": "https://github.com/NousResearch/hermes-agent",
-      "meta": "+776 sao hôm nay · Python · AI · The agent that grows with you"
-    },
-    {
-      "id": "gh_infiniflow/ragflow",
-      "title": "infiniflow/ragflow",
-      "url": "https://github.com/infiniflow/ragflow",
-      "meta": "+635 sao hôm nay · Go · AI · RAGFlow is an agent-native database: a Retrieval-Augmented Generation (RAG) engine that grew into context infrastructure."
+      "id": "gh_hatchet-dev/hatchet",
+      "title": "hatchet-dev/hatchet",
+      "url": "https://github.com/hatchet-dev/hatchet",
+      "meta": "+35 sao hôm nay · Go · AI · 🪓 An orchestration engine for background tasks, AI agents, and durable workflows"
     }
   ],
   "text": []
