@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:30:58+00:00",
+  "generated_at": "2027-01-02T02:28:45+00:00",
   "link": [
     "Trang nhất Hacker News",
     "https://news.ycombinator.com/"
@@ -7,124 +7,124 @@
   "blocks": [],
   "items": [
     {
-      "id": "hn_51133672",
-      "title": "ChatGPT Desktop uploads local code with training and analytics off",
-      "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
-      "meta": "1,322 points · 470 comments · mooth.ai"
+      "id": "hn_51137492",
+      "title": "The Last Shelf – A Project to Decentralize Anna's Archive",
+      "url": "https://thelastshelf.org/",
+      "meta": "1,035 points · 230 comments · thelastshelf.org"
     },
     {
-      "id": "hn_51130763",
-      "title": "Tell HN: Happy New Year",
-      "url": "https://news.ycombinator.com/item?id=51130763",
-      "meta": "729 points · 250 comments"
+      "id": "hn_51146184",
+      "title": "localhost has automatic subdomains",
+      "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+      "meta": "893 points · 200 comments · charemza.name"
     },
     {
-      "id": "hn_51138528",
-      "title": "Grok 5",
-      "url": "https://spacexsi.com/news/grok-5",
-      "meta": "721 points · 518 comments · spacexsi.com"
+      "id": "hn_51148915",
+      "title": "TRELLIS.3",
+      "url": "https://microsoft.github.io/TRELLIS.3/",
+      "meta": "700 points · 235 comments · microsoft.github.io"
     },
     {
-      "id": "hn_51134890",
-      "title": "Claude Sift Beacon Evidence",
-      "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
-      "meta": "680 points · 537 comments · github.com"
+      "id": "hn_51147917",
+      "title": "What if the bottleneck is software demand, not supply?",
+      "url": "https://codemanship.wordpress.com/2027/01/01/what-if-the-bottleneck-is-software-demand-not-supply/",
+      "meta": "487 points · 461 comments · codemanship.wordpress.com"
     },
     {
-      "id": "hn_51136885",
-      "title": "River-1-Base: 2.66T-parameter open-weight model",
-      "url": "https://river.ai/river-1-base",
-      "meta": "606 points · 147 comments · river.ai"
+      "id": "hn_51147543",
+      "title": "Silicon Valley's obsession with AI looks a lot like religion (2024)",
+      "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
+      "meta": "436 points · 387 comments · thereader.mitpress.mit.edu"
     },
     {
-      "id": "hn_51133483",
-      "title": "US enacts first law banning prediction market contracts tied to war, terrorism",
-      "url": "https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html",
-      "meta": "409 points · 275 comments · finance.yahoo.com"
+      "id": "hn_51146328",
+      "title": "Ask HN: What career will you switch to when AI replaces developers?",
+      "url": "https://news.ycombinator.com/item?id=51146328",
+      "meta": "424 points · 897 comments"
     },
     {
-      "id": "hn_51138850",
-      "title": "Opus 5.6 refuses to engage in jokes about Anthropic or Dario",
-      "url": "https://twitter.com/thdxr/status/2138493207973376212",
-      "meta": "349 points · 136 comments · twitter.com"
+      "id": "hn_51150413",
+      "title": "Tell HN: Travis CI shutting down by July 2027",
+      "url": "https://news.ycombinator.com/item?id=51150413",
+      "meta": "335 points · 90 comments"
     },
     {
-      "id": "hn_51131787",
-      "title": "Performance Prompts",
-      "url": "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html",
-      "meta": "316 points · 56 comments · brendangregg.com"
+      "id": "hn_51144190",
+      "title": "A toy phone sold on Amazon had a hidden program in it to check in and send texts",
+      "url": "https://aaddrick.com/blog/a-toy-phone-that-knows-how-to-phone-home",
+      "meta": "335 points · 115 comments · aaddrick.com"
     },
     {
-      "id": "hn_51139671",
-      "title": "Tattle HN: Opus 5.5 is aggressivly checking licenses",
-      "url": "https://news.ycombinator.com/item?id=51139671",
-      "meta": "283 points · 198 comments"
+      "id": "hn_51147905",
+      "title": "The frustrations of Show HN in the AI age",
+      "url": "https://timjansen.id/p/feed/post/21",
+      "meta": "299 points · 191 comments · timjansen.id"
     },
     {
-      "id": "hn_51129807",
-      "title": "Chromium, The open-source web browser Google Chrome is built from, is in F-Droid",
-      "url": "https://f-droid.org/packages/org.chromium.chrome.fdroid/",
-      "meta": "272 points · 84 comments · f-droid.org"
+      "id": "hn_51147014",
+      "title": "Ask HN: What tools are you using to avoid AI lock in?",
+      "url": "https://news.ycombinator.com/item?id=51147014",
+      "meta": "290 points · 260 comments"
     },
     {
-      "id": "hn_51132881",
-      "title": "\"Good Enough\" Local Inference on Mac",
-      "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
-      "meta": "252 points · 148 comments · wwws.nightwatchcybersecurity.com"
+      "id": "hn_51148557",
+      "title": "Newer Claude seems more willing to implement user tracking",
+      "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
+      "meta": "264 points · 95 comments · lesswrong.com"
     },
     {
-      "id": "hn_51129845",
-      "title": "Show HN: Picgrep – ripgrep for images: cat{2} on sofa -dog, OCR, CLIP",
-      "url": "https://github.com/sunmodza/picgrep",
-      "meta": "209 points · 40 comments · github.com"
+      "id": "hn_51148479",
+      "title": "Chongqing on Cyberpunk 35mm",
+      "url": "https://shellzine.net/chongqing-on-cyberpunk-35mm/",
+      "meta": "210 points · 54 comments · shellzine.net"
     },
     {
-      "id": "hn_51140369",
-      "title": "What Do People Do All Day?",
-      "url": "https://bcantrill.dtrace.org/2026/12/31/what-do-people-do-all-day/",
-      "meta": "203 points · 154 comments · bcantrill.dtrace.org"
+      "id": "hn_51144680",
+      "title": "Welp, my thesis problem is probably solved now",
+      "url": "https://juliptic.github.io/posts/2026/12/welp/",
+      "meta": "210 points · 184 comments · juliptic.github.io"
     },
     {
-      "id": "hn_51130541",
-      "title": "ARTEX attacks and how to stop them",
-      "url": "https://stopartex.com/ttps",
-      "meta": "181 points · 96 comments · stopartex.com"
+      "id": "hn_51147592",
+      "title": "Public Domain Day 2027 in Literature",
+      "url": "https://standardebooks.org/blog/public-domain-day-2027",
+      "meta": "177 points · 33 comments · standardebooks.org"
     },
     {
-      "id": "hn_51133629",
-      "title": "Niri 26.12 Released",
-      "url": "https://lwn.net/Articles/1117144/",
-      "meta": "180 points · 80 comments · lwn.net"
+      "id": "hn_51146566",
+      "title": "Show HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer",
+      "url": "https://ooopsie.dev/",
+      "meta": "173 points · 99 comments · ooopsie.dev"
     },
     {
-      "id": "hn_51132740",
-      "title": "9,502 programming languages in one self-reproducing loop",
-      "url": "https://ghuntley.com/quine/",
-      "meta": "164 points · 105 comments · ghuntley.com"
+      "id": "hn_51151577",
+      "title": "The 1931 Joy of Cooking’s ePub is ready for your phone or e-reader",
+      "url": "https://blog.archive.org/2027/01/01/the-1931-joy-of-cookings-epub-is-ready-for-your-phone-or-e-reader/",
+      "meta": "163 points · 52 comments · blog.archive.org"
     },
     {
-      "id": "hn_51139409",
-      "title": "Ask HN: Good Alternatives to Claude?",
-      "url": "https://news.ycombinator.com/item?id=51139409",
-      "meta": "153 points · 108 comments"
+      "id": "hn_51152038",
+      "title": "Detecting speech without AI in just 18 KiB of C",
+      "url": "https://arxiv.org/abs/2612.49265",
+      "meta": "154 points · 29 comments · arxiv.org"
     },
     {
-      "id": "hn_51135159",
-      "title": "Nimony 6.0.0 – The final evolution of Nim",
-      "url": "https://nimony.org/version_6_0_0.html",
-      "meta": "153 points · 48 comments · nimony.org"
+      "id": "hn_51111830",
+      "title": "The Bell: A Muon Detecting Christmas Ornament",
+      "url": "https://github.com/idlehandsdev/the-bell",
+      "meta": "136 points · 17 comments · github.com"
     },
     {
-      "id": "hn_51133521",
-      "title": "Home Assistant, beyond the light switch",
-      "url": "https://dr-knz.net/ha/",
-      "meta": "143 points · 80 comments · dr-knz.net"
+      "id": "hn_51092557",
+      "title": "Vim flaw allows Linux, macOS command execution when opening files",
+      "url": "https://github.com/vim/vim/security/advisories/GHSA-f7c2-f595-5frh",
+      "meta": "126 points · 30 comments · github.com"
     },
     {
-      "id": "hn_51136376",
-      "title": "Packages.ubuntu.com certificate expired on 12/30/2026",
-      "url": "https://packages.ubuntu.com/",
-      "meta": "139 points · 63 comments · packages.ubuntu.com"
+      "id": "hn_51135410",
+      "title": "Show HN: Big Wide – A social network built on RSS",
+      "url": "https://bigwide.net/",
+      "meta": "123 points · 39 comments · bigwide.net"
     }
   ],
   "text": []

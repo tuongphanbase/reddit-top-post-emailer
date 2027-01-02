@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:30:58+00:00",
+  "generated_at": "2027-01-02T02:28:45+00:00",
   "link": [
     "GitHub Trending",
     "https://github.com/trending"
@@ -7,52 +7,52 @@
   "blocks": [],
   "items": [
     {
-      "id": "gh_firecrawl/firecrawl",
-      "title": "firecrawl/firecrawl",
-      "url": "https://github.com/firecrawl/firecrawl",
-      "meta": "+1.189 sao hôm nay · TypeScript · AI, thư viện · Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
+      "id": "gh_davidhdev/react-bits",
+      "title": "DavidHDev/react-bits",
+      "url": "https://github.com/DavidHDev/react-bits",
+      "meta": "+397 sao hôm nay · JavaScript · AI, thư viện · The largest open-source library of animated, interactive, and customizable React & Next.js components for building standout web products and experiences. Built…"
     },
     {
-      "id": "gh_opendatalab/mineru",
-      "title": "opendatalab/MinerU",
-      "url": "https://github.com/opendatalab/MinerU",
-      "meta": "+968 sao hôm nay · Python · AI · Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows."
+      "id": "gh_unslothai/unsloth",
+      "title": "unslothai/unsloth",
+      "url": "https://github.com/unslothai/unsloth",
+      "meta": "+200 sao hôm nay · Python · AI · Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more."
     },
     {
-      "id": "gh_bytedance/deer-flow",
-      "title": "bytedance/deer-flow",
-      "url": "https://github.com/bytedance/deer-flow",
-      "meta": "+376 sao hôm nay · Python · An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message…"
+      "id": "gh_huggingface/speech-to-speech",
+      "title": "huggingface/speech-to-speech",
+      "url": "https://github.com/huggingface/speech-to-speech",
+      "meta": "+195 sao hôm nay · Python · AI · Build voice agents with open-source models"
     },
     {
-      "id": "gh_shinyobjectz/raea",
-      "title": "shinyobjectz/raea",
-      "url": "https://github.com/shinyobjectz/raea",
-      "meta": "+318 sao hôm nay · TypeScript · AI · Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games in TypeScript, with Solid and Three.js, rendered on your own GPU…"
+      "id": "gh_nvidia/skillevaluator",
+      "title": "NVIDIA/SkillEvaluator",
+      "url": "https://github.com/NVIDIA/SkillEvaluator",
+      "meta": "+177 sao hôm nay · Python · AI, thư viện · Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap…"
     },
     {
-      "id": "gh_openbmb/minicpm-o",
-      "title": "OpenBMB/MiniCPM-o",
-      "url": "https://github.com/OpenBMB/MiniCPM-o",
-      "meta": "+213 sao hôm nay · Python · See, listen, and speak while thinking and acting."
+      "id": "gh_ladybirdbrowser/ladybird",
+      "title": "LadybirdBrowser/ladybird",
+      "url": "https://github.com/LadybirdBrowser/ladybird",
+      "meta": "+161 sao hôm nay · Rust · Truly independent web browser"
     },
     {
-      "id": "gh_keygraphhq/shannon",
-      "title": "KeygraphHQ/shannon",
-      "url": "https://github.com/KeygraphHQ/shannon",
-      "meta": "+207 sao hôm nay · TypeScript · AI · Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove…"
+      "id": "gh_google/osv-scanner",
+      "title": "google/osv-scanner",
+      "url": "https://github.com/google/osv-scanner",
+      "meta": "+144 sao hôm nay · Go · bảo mật · Vulnerability scanner written in Go which uses the data provided by https://osv.dev"
     },
     {
-      "id": "gh_soxoj/maigret",
-      "title": "soxoj/maigret",
-      "url": "https://github.com/soxoj/maigret",
-      "meta": "+152 sao hôm nay · Python · 🕵️‍♂️ Collect a dossier on a person by username from 30K websites"
+      "id": "gh_t8y2/motty",
+      "title": "t8y2/motty",
+      "url": "https://github.com/t8y2/motty",
+      "meta": "+124 sao hôm nay · Go · AI, ứng dụng · SSH, SFTP, port forwarding, VNC/RDP, AI assistant and MCP in one native window — Go desktop app on Viva, no webview. Also runs in a browser via Docker."
     },
     {
-      "id": "gh_hatchet-dev/hatchet",
-      "title": "hatchet-dev/hatchet",
-      "url": "https://github.com/hatchet-dev/hatchet",
-      "meta": "+35 sao hôm nay · Go · AI · 🪓 An orchestration engine for background tasks, AI agents, and durable workflows"
+      "id": "gh_alexsjones/llmfit",
+      "title": "AlexsJones/llmfit",
+      "url": "https://github.com/AlexsJones/llmfit",
+      "meta": "+45 sao hôm nay · Rust · Hundreds of models & providers. One command to find what runs on your hardware."
     }
   ],
   "text": []
